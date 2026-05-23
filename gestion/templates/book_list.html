@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2 style="margin: 0;">Catálogo de Libros</h2>
+</div>
+
+<div class="clean-list">
+    {% for book in books %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                <div>
+                    <h3 style="margin: 0 0 0.5rem 0;">{{ book.title }}</h3>
+                    <p style="margin: 0; color: var(--text-light);">Autor: {{ book.author.name }}</p>
+                </div>
+                <div>
+                    {% if book.available %}
+                        <span class="badge badge-success">✅ Disponible</span>
+                    {% else %}
+                        <span class="badge badge-warning">❌ Prestado</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if user.is_authenticated %}
+                <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+                    {% if book.available %}
+                        <form action="{% url 'borrow_book' book.id %}" method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn">Pedir prestado</button>
+                        </form>
+                    {% endif %}
+                    <a href="{% url 'add_review' book.id %}" class="btn btn-outline">Escribir reseña</a>
+                </div>
+            {% endif %}
+
+            <div style="background-color: #F9FAFB; padding: 1rem; border-radius: 6px;">
+                <h4 style="margin: 0 0 1rem 0; font-size: 0.9rem; color: var(--text-light); text-transform: uppercase;">Reseñas</h4>
+                <ul class="clean-list">
+                    {% for review in book.review_set.all %}
+                        <li style="margin-bottom: 0.75rem; border-bottom: 1px solid #E5E7EB; padding-bottom: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <strong>⭐ {{ review.rating }}/5</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-light);">Por: {{ review.user.username }}</span>
+                            </div>
+                            <p style="margin: 0; font-size: 0.95rem;">{{ review.comment }}</p>
+                        </li>
+                    {% empty %}
+                        <li style="color: var(--text-light); font-size: 0.9rem;">Aún no hay reseñas. Sé el primero en opinar.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
